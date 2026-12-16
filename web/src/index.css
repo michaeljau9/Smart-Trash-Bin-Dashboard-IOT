@@ -19,10 +19,6 @@
   .paper {
     @apply border border-line bg-panel;
   }
-  .dot-grid {
-    background-image: radial-gradient(#c9c4b8 0.8px, transparent 0.8px);
-    background-size: 14px 14px;
-  }
 }
 
 .recharts-cartesian-grid-horizontal line,

@@ -20,28 +20,28 @@ export function shortHash(hash: string) {
 }
 
 export const statusLabel: Record<BinStatus, string> = {
-  empty: "Masih longgar",
+  empty: "Kosong",
   half: "Setengah",
-  full: "Mau penuh",
-  critical: "Penuh beneran",
+  full: "Hampir penuh",
+  critical: "Penuh",
 };
 
-export const statusEmoji: Record<BinStatus, string> = {
-  empty: "🙂",
-  half: "📦",
-  full: "⚠️",
-  critical: "🚨",
+export const statusDot: Record<BinStatus, string> = {
+  empty: "bg-leaf",
+  half: "bg-tide",
+  full: "bg-warn",
+  critical: "bg-warn ring-2 ring-warn/40",
 };
 
-export function eventEmoji(event: string) {
+export function eventLabel(event: string) {
   switch (event) {
     case "alert":
-      return "🔔";
+      return "Alert";
     case "on_chain":
-      return "⛓️";
+      return "Chain";
     case "pickup_done":
-      return "✅";
+      return "Selesai";
     default:
-      return "📡";
+      return "Bacaan";
   }
 }
