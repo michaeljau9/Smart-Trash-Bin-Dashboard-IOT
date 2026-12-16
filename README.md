@@ -75,7 +75,7 @@ Harapan output: `using contract`, `tx sent`, `tx mined`, `count`, plus isi `reco
 npm run seed
 ```
 
-Ini menulis `web/public/chain-records.json`. Refresh dashboard — panel **Blockchain audit trail** pakai data asli dari chain.
+Ini menulis `web/public/chain-records.json`. Refresh dashboard — panel 
 
 ---
 
@@ -87,13 +87,6 @@ web/            React + Vite + Tailwind dashboard
 ```
 
 ---
-
-## Cek rutin (biar ga error diam-diam)
-
-```bash
-cd web && npm run check
-cd ../blockchain && npm run check
-```
 
 Kalau mau tes chain end-to-end (butuh `npx hardhat node` jalan):
 
