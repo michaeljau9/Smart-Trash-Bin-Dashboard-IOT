@@ -1,6 +1,4 @@
-import type { BinStatus } from "../data/mock";
-
-export function formatTime(iso: string) {
+export function formatTime(iso) {
   if (iso === "—") return "belum perlu";
   try {
     return new Intl.DateTimeFormat("id-ID", {
@@ -14,26 +12,26 @@ export function formatTime(iso: string) {
   }
 }
 
-export function shortHash(hash: string) {
+export function shortHash(hash) {
   if (hash.length < 14) return hash;
   return `${hash.slice(0, 8)}…${hash.slice(-4)}`;
 }
 
-export const statusLabel: Record<BinStatus, string> = {
+export const statusLabel = {
   empty: "Kosong",
   half: "Setengah",
   full: "Hampir penuh",
   critical: "Penuh",
 };
 
-export const statusDot: Record<BinStatus, string> = {
+export const statusDot = {
   empty: "bg-leaf",
   half: "bg-tide",
   full: "bg-warn",
   critical: "bg-warn ring-2 ring-warn/40",
 };
 
-export function eventLabel(event: string) {
+export function eventLabel(event) {
   switch (event) {
     case "alert":
       return "Alert";

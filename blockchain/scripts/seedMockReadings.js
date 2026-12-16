@@ -5,11 +5,11 @@ const path = require("path");
 const { resolveContractAddress } = require("./contractAddress");
 
 const samples = [
-  { binId: "BIN-GERBANG-01", fillPercent: 82, location: "Gerbang Utama" },
-  { binId: "BIN-KANTIN-A", fillPercent: 45, location: "Kantin A" },
-  { binId: "BIN-PERPUSTAKAAN", fillPercent: 91, location: "Perpustakaan" },
-  { binId: "BIN-LAB-TEKNIK", fillPercent: 28, location: "Lab Teknik" },
-  { binId: "BIN-PARKIR-B", fillPercent: 67, location: "Parkir Motor B" },
+  { binId: "BIN001", fillPercent: 85, location: "Gerbang utara" },
+  { binId: "BIN002", fillPercent: 45, location: "Kantin A" },
+  { binId: "BIN003", fillPercent: 91, location: "Perpustakaan" },
+  { binId: "BIN004", fillPercent: 28, location: "Lab teknik" },
+  { binId: "BIN005", fillPercent: 67, location: "Parkir motor B" },
 ];
 
 function sha256Payload(payload) {

@@ -14,8 +14,6 @@ import {
   fillTrend,
   history,
   mockChainRecords,
-  type ChainRecord,
-  type SmartBin,
 } from "./data/mock";
 import { SystemFlow } from "./components/SystemFlow";
 import {
@@ -26,13 +24,13 @@ import {
   statusLabel,
 } from "./lib/format";
 
-function fillColor(pct: number) {
+function fillColor(pct) {
   if (pct >= 80) return "#c45c26";
   if (pct >= 45) return "#3d6b8c";
   return "#2d6a4f";
 }
 
-function FillBar({ value }: { value: number }) {
+function FillBar({ value }) {
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-line">
       <div
@@ -43,15 +41,7 @@ function FillBar({ value }: { value: number }) {
   );
 }
 
-function BinRow({
-  bin,
-  active,
-  onPick,
-}: {
-  bin: SmartBin;
-  active: boolean;
-  onPick: () => void;
-}) {
+function BinRow({ bin, active, onPick }) {
   return (
     <button
       type="button"
@@ -85,9 +75,8 @@ function BinRow({
 
 export default function App() {
   const [selectedId, setSelectedId] = useState(bins[0]?.id ?? "");
-  const [chainRecords, setChainRecords] =
-    useState<ChainRecord[]>(mockChainRecords);
-  const [contractAddr, setContractAddr] = useState<string | null>(null);
+  const [chainRecords, setChainRecords] = useState(mockChainRecords);
+  const [contractAddr, setContractAddr] = useState(null);
 
   useEffect(() => {
     fetch("/chain-records.json")

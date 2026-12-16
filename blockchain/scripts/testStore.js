@@ -16,7 +16,7 @@ async function main() {
   const contract = TrashBinLog.attach(address);
 
   const payload = {
-    binId: "BIN-GERBANG-01",
+    binId: "BIN001",
     fillPercent: 82,
     source: "esp32-ultrasonic",
     measuredAt: new Date().toISOString(),

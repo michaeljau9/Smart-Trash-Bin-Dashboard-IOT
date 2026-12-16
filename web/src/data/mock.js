@@ -1,55 +1,21 @@
-export type BinStatus = "empty" | "half" | "full" | "critical";
-
-export interface SmartBin {
-  id: string;
-  name: string;
-  location: string;
-  zone: string;
-  lat: number;
-  lng: number;
-  fillPercent: number;
-  status: BinStatus;
-  lastSync: string;
-  pickupBy: string;
-  threshold: number;
-}
-
-export interface HistoryEvent {
-  id: string;
-  binId: string;
-  location: string;
-  fillPercent: number;
-  event: "reading" | "alert" | "pickup_done" | "on_chain";
-  at: string;
-  note: string;
-}
-
-export interface ChainRecord {
-  binId: string;
-  location: string;
-  fillPercent: number;
-  dataHash: string;
-  txHash: string;
-  blockNumber: number;
-  measuredAt: string;
-}
-
 export const THRESHOLD = 80;
 
-export function statusFromFill(fill: number): BinStatus {
+export function statusFromFill(fill) {
   if (fill >= THRESHOLD) return fill >= 95 ? "critical" : "full";
   if (fill >= 45) return "half";
   return "empty";
 }
 
-export const bins: SmartBin[] = [
+const ZONE = "Zona demo";
+
+export const bins = [
   {
     id: "BIN001",
-    name: "Demo deck",
-    location: "Spot prototype (deck)",
-    zone: "Zona demo",
-    lat: -6.204,
-    lng: 106.785,
+    name: "Titik 1",
+    location: "Gerbang utara",
+    zone: ZONE,
+    lat: -6.2,
+    lng: 106.78,
     fillPercent: 85,
     status: statusFromFill(85),
     lastSync: "2026-12-16T12:00:00+07:00",
@@ -57,23 +23,10 @@ export const bins: SmartBin[] = [
     threshold: THRESHOLD,
   },
   {
-    id: "BIN-GERBANG-01",
-    name: "Tong A",
-    location: "Gerbang Utama Kampus",
-    zone: "Zona A",
-    lat: -6.2,
-    lng: 106.78,
-    fillPercent: 82,
-    status: statusFromFill(82),
-    lastSync: "2026-12-16T11:42:00+07:00",
-    pickupBy: "2026-12-16T15:00:00+07:00",
-    threshold: THRESHOLD,
-  },
-  {
-    id: "BIN-KANTIN-A",
-    name: "Tong B",
+    id: "BIN002",
+    name: "Titik 2",
     location: "Kantin A",
-    zone: "Zona B",
+    zone: ZONE,
     lat: -6.201,
     lng: 106.781,
     fillPercent: 45,
@@ -83,10 +36,10 @@ export const bins: SmartBin[] = [
     threshold: THRESHOLD,
   },
   {
-    id: "BIN-PERPUSTAKAAN",
-    name: "Tong C",
+    id: "BIN003",
+    name: "Titik 3",
     location: "Perpustakaan",
-    zone: "Zona C",
+    zone: ZONE,
     lat: -6.199,
     lng: 106.779,
     fillPercent: 91,
@@ -96,10 +49,10 @@ export const bins: SmartBin[] = [
     threshold: THRESHOLD,
   },
   {
-    id: "BIN-LAB-TEKNIK",
-    name: "Tong D",
-    location: "Lab Teknik",
-    zone: "Zona D",
+    id: "BIN004",
+    name: "Titik 4",
+    location: "Lab teknik",
+    zone: ZONE,
     lat: -6.202,
     lng: 106.777,
     fillPercent: 28,
@@ -109,10 +62,10 @@ export const bins: SmartBin[] = [
     threshold: THRESHOLD,
   },
   {
-    id: "BIN-PARKIR-B",
-    name: "Tong E",
-    location: "Parkir Motor B",
-    zone: "Zona E",
+    id: "BIN005",
+    name: "Titik 5",
+    location: "Parkir motor B",
+    zone: ZONE,
     lat: -6.198,
     lng: 106.782,
     fillPercent: 67,
@@ -122,10 +75,10 @@ export const bins: SmartBin[] = [
     threshold: THRESHOLD,
   },
   {
-    id: "BIN-SPORT-HALL",
-    name: "Tong F",
-    location: "Sport Hall",
-    zone: "Zona F",
+    id: "BIN006",
+    name: "Titik 6",
+    location: "Sport hall",
+    zone: ZONE,
     lat: -6.203,
     lng: 106.784,
     fillPercent: 76,
@@ -134,12 +87,25 @@ export const bins: SmartBin[] = [
     pickupBy: "2026-12-16T18:00:00+07:00",
     threshold: THRESHOLD,
   },
+  {
+    id: "BIN007",
+    name: "Titik 7",
+    location: "Gedung rektorat",
+    zone: ZONE,
+    lat: -6.204,
+    lng: 106.785,
+    fillPercent: 52,
+    status: statusFromFill(52),
+    lastSync: "2026-12-16T11:30:00+07:00",
+    pickupBy: "—",
+    threshold: THRESHOLD,
+  },
 ];
 
-export const history: HistoryEvent[] = [
+export const history = [
   {
     id: "h1",
-    binId: "BIN-PERPUSTAKAAN",
+    binId: "BIN003",
     location: "Perpustakaan",
     fillPercent: 91,
     event: "alert",
@@ -148,7 +114,7 @@ export const history: HistoryEvent[] = [
   },
   {
     id: "h2",
-    binId: "BIN-PERPUSTAKAAN",
+    binId: "BIN003",
     location: "Perpustakaan",
     fillPercent: 91,
     event: "on_chain",
@@ -157,17 +123,17 @@ export const history: HistoryEvent[] = [
   },
   {
     id: "h3",
-    binId: "BIN-GERBANG-01",
-    location: "Gerbang Utama",
-    fillPercent: 82,
+    binId: "BIN001",
+    location: "Gerbang utara",
+    fillPercent: 85,
     event: "alert",
     at: "2026-12-16T11:42:00+07:00",
     note: "Jadwal pengangkutan dipercepat",
   },
   {
     id: "h4",
-    binId: "BIN-LAB-TEKNIK",
-    location: "Lab Teknik",
+    binId: "BIN004",
+    location: "Lab teknik",
     fillPercent: 28,
     event: "reading",
     at: "2026-12-16T11:35:00+07:00",
@@ -175,16 +141,16 @@ export const history: HistoryEvent[] = [
   },
   {
     id: "h5",
-    binId: "BIN-PARKIR-B",
-    location: "Parkir Motor B",
+    binId: "BIN005",
+    location: "Parkir motor B",
     fillPercent: 67,
     event: "reading",
     at: "2026-12-16T11:40:00+07:00",
-    note: "Update dashboard real-time (mock)",
+    note: "Update dashboard (mock)",
   },
   {
     id: "h6",
-    binId: "BIN-KANTIN-A",
+    binId: "BIN002",
     location: "Kantin A",
     fillPercent: 12,
     event: "pickup_done",
@@ -193,9 +159,9 @@ export const history: HistoryEvent[] = [
   },
 ];
 
-export const mockChainRecords: ChainRecord[] = [
+export const mockChainRecords = [
   {
-    binId: "BIN-PERPUSTAKAAN",
+    binId: "BIN003",
     location: "Perpustakaan",
     fillPercent: 91,
     dataHash:
@@ -205,9 +171,9 @@ export const mockChainRecords: ChainRecord[] = [
     measuredAt: "2026-12-16T04:45:12.000Z",
   },
   {
-    binId: "BIN-GERBANG-01",
-    location: "Gerbang Utama",
-    fillPercent: 82,
+    binId: "BIN001",
+    location: "Gerbang utara",
+    fillPercent: 85,
     dataHash:
       "0xb71e9d02f331ac44d5566778899aabbccddeeff0011223344556677889900aa",
     txHash: "0x1f8a…mock",
@@ -215,8 +181,8 @@ export const mockChainRecords: ChainRecord[] = [
     measuredAt: "2026-12-16T04:42:05.000Z",
   },
   {
-    binId: "BIN-LAB-TEKNIK",
-    location: "Lab Teknik",
+    binId: "BIN004",
+    location: "Lab teknik",
     fillPercent: 28,
     dataHash:
       "0xc02ab155e77899f4a3b1c2d3e4f5061728394a5b6c7d8e9f00112233445566",
@@ -233,10 +199,4 @@ export const fillTrend = [
   { jam: "13:00", avg: 58 },
   { jam: "15:00", avg: 71 },
   { jam: "17:00", avg: 68 },
-];
-
-export const statusDistribution = [
-  { label: "Kosong", value: 1, color: "#2d6a4f" },
-  { label: "Setengah", value: 3, color: "#3d6b8c" },
-  { label: "Hampir penuh", value: 2, color: "#c45c26" },
 ];
