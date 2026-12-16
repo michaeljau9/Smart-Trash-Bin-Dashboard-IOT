@@ -1,18 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { motion } from "framer-motion";
-import {
-  Activity,
-  Blocks,
-  MapPin,
-  Recycle,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import clsx from "clsx";
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
   Pie,
   PieChart,
@@ -21,118 +14,78 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import clsx from "clsx";
 import {
   bins,
   fillTrend,
   history,
   mockChainRecords,
   statusDistribution,
-  type BinStatus,
   type ChainRecord,
   type SmartBin,
 } from "./data/mock";
 import { SystemFlow } from "./components/SystemFlow";
+import {
+  eventEmoji,
+  formatTime,
+  shortHash,
+  statusEmoji,
+  statusLabel,
+} from "./lib/format";
 
-const statusLabel: Record<BinStatus, string> = {
-  empty: "Kosong",
-  half: "Setengah",
-  full: "Hampir penuh",
-  critical: "Penuh",
-};
-
-const statusStyles: Record<BinStatus, string> = {
-  empty: "bg-mint/15 text-mint border-mint/30",
-  half: "bg-sky/15 text-sky border-sky/30",
-  full: "bg-amber/15 text-amber border-amber/30",
-  critical: "bg-coral/15 text-coral border-coral/30",
-};
-
-function formatTime(iso: string) {
-  if (iso === "—") return "—";
-  try {
-    return new Intl.DateTimeFormat("id-ID", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
-
-function shortHash(hash: string) {
-  if (hash.length < 14) return hash;
-  return `${hash.slice(0, 10)}…${hash.slice(-6)}`;
+function fillColor(pct: number) {
+  if (pct >= 80) return "#c45c26";
+  if (pct >= 45) return "#3d6b8c";
+  return "#2d6a4f";
 }
 
 function FillBar({ value }: { value: number }) {
-  const color =
-    value >= 80 ? "#e76f51" : value >= 45 ? "#4895ef" : "#0d9488";
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-      <motion.div
-        className="h-full rounded-full"
-        style={{ backgroundColor: color }}
-        initial={{ width: 0 }}
-        animate={{ width: `${value}%` }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+    <div className="h-2.5 w-full overflow-hidden rounded-sm bg-line">
+      <div
+        className="h-full rounded-sm transition-[width] duration-700 ease-out"
+        style={{ width: `${value}%`, backgroundColor: fillColor(value) }}
       />
     </div>
   );
 }
 
-function BinCard({ bin }: { bin: SmartBin }) {
+function BinListItem({
+  bin,
+  active,
+  onPick,
+}: {
+  bin: SmartBin;
+  active: boolean;
+  onPick: () => void;
+}) {
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-slate-100 bg-card p-4 shadow-soft"
+    <button
+      type="button"
+      onClick={onPick}
+      className={clsx(
+        "flex w-full items-center gap-3 border-b border-line px-3 py-3 text-left transition-colors",
+        active ? "border-l-4 border-l-leaf bg-leafsoft/60" : "hover:bg-panel",
+      )}
     >
-      <div className="mb-3 flex items-start justify-between gap-2">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
-            {bin.zone}
-          </p>
-          <h3 className="font-display text-lg font-semibold text-ink">
-            {bin.location}
-          </h3>
-          <p className="text-xs text-muted">{bin.id}</p>
-        </div>
-        <span
-          className={clsx(
-            "rounded-full border px-2.5 py-1 text-xs font-medium",
-            statusStyles[bin.status],
-          )}
-        >
-          {statusLabel[bin.status]}
-        </span>
+      <span className="text-xl" aria-hidden>
+        {statusEmoji[bin.status]}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold text-ink">{bin.location}</p>
+        <p className="text-xs text-muted">
+          {bin.id} · {bin.zone}
+        </p>
       </div>
-      <div className="mb-2 flex items-end justify-between">
-        <span className="font-display text-3xl font-bold text-ink">
-          {bin.fillPercent}%
-        </span>
-        <span className="text-xs text-muted">isi tong</span>
+      <div className="shrink-0 text-right">
+        <p className="text-lg font-bold tabular-nums text-ink">{bin.fillPercent}%</p>
+        <p className="text-[11px] text-muted">{statusLabel[bin.status]}</p>
       </div>
-      <FillBar value={bin.fillPercent} />
-      <dl className="mt-4 grid gap-2 text-sm">
-        <div className="flex justify-between gap-2">
-          <dt className="text-muted">Sync terakhir</dt>
-          <dd className="text-right font-medium">{formatTime(bin.lastSync)}</dd>
-        </div>
-        <div className="flex justify-between gap-2">
-          <dt className="text-muted">Target angkut</dt>
-          <dd className="text-right font-medium text-coral">
-            {bin.pickupBy === "—" ? "Belum perlu" : formatTime(bin.pickupBy)}
-          </dd>
-        </div>
-      </dl>
-    </motion.article>
+    </button>
   );
 }
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<string | null>(bins[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState(bins[0]?.id ?? "");
   const [chainRecords, setChainRecords] =
     useState<ChainRecord[]>(mockChainRecords);
   const [contractAddr, setContractAddr] = useState<string | null>(null);
@@ -154,180 +107,201 @@ export default function App() {
     [selectedId],
   );
 
-  const needPickup = bins.filter((b) => b.fillPercent >= b.threshold).length;
+  const needPickup = bins.filter((b) => b.fillPercent >= b.threshold);
   const avgFill = Math.round(
     bins.reduce((s, b) => s + b.fillPercent, 0) / bins.length,
   );
 
+  const todayLabel = useMemo(
+    () =>
+      new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }).format(new Date()),
+    [],
+  );
+
   return (
-    <div className="min-h-screen bg-surface">
-      <header className="border-b border-slate-200/80 bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint/15 text-mint">
-              <Recycle className="h-6 w-6" />
+    <div className="min-h-screen pb-10">
+      <header className="border-b border-line bg-panel/90 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4 py-5">
+          <div>
+            <p className="text-sm text-muted">{todayLabel}</p>
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <span aria-hidden>🗑️</span> Pantau tong sampah kampus
+            </h1>
+            <p className="mt-1 max-w-lg text-sm text-muted">
+              Buat petugas kebersihan — lihat mana yang udah penuh, kapan harus
+              diangkut, plus jejak data di blockchain.
+            </p>
+          </div>
+          <dl className="flex gap-5 text-sm">
+            <div>
+              <dt className="text-muted">Perlu angkut</dt>
+              <dd className="text-xl font-bold text-warn">
+                {needPickup.length} 🚛
+              </dd>
             </div>
             <div>
-              <h1 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
-                Smart Trash Bin Monitor
-              </h1>
-              <p className="text-sm text-muted">
-                Layer aplikasi — monitoring & notifikasi petugas kebersihan
-              </p>
+              <dt className="text-muted">Log chain</dt>
+              <dd className="text-xl font-bold text-leaf">
+                {chainRecords.length} ⛓️
+              </dd>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full border border-mint/30 bg-mint/10 px-3 py-1.5 font-medium text-mint">
-              IoT: ESP32 + ultrasonic
-            </span>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-medium text-ink">
-              Blockchain: audit log SHA-256
-            </span>
-          </div>
+          </dl>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Trash2,
-              label: "Total tong",
-              value: bins.length,
-              accent: "text-sky",
-            },
-            {
-              icon: Activity,
-              label: "Rata-rata isi",
-              value: `${avgFill}%`,
-              accent: "text-mint",
-            },
-            {
-              icon: MapPin,
-              label: "Perlu diangkut",
-              value: needPickup,
-              accent: "text-coral",
-            },
-            {
-              icon: Blocks,
-              label: "Log on-chain",
-              value: chainRecords.length,
-              accent: "text-amber",
-            },
-          ].map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="rounded-2xl border border-slate-100 bg-card p-5 shadow-soft"
-            >
-              <stat.icon className={clsx("mb-3 h-5 w-5", stat.accent)} />
-              <p className="text-sm text-muted">{stat.label}</p>
-              <p className="font-display text-2xl font-bold text-ink">
-                {stat.value}
-              </p>
-            </motion.div>
-          ))}
-        </section>
-
+      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-6">
         <SystemFlow />
 
-        <section className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-ink">
-                Lokasi tong sampah
-              </h2>
-              <p className="text-sm text-muted">Klik kartu untuk highlight</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {bins.map((bin) => (
-                <button
-                  key={bin.id}
-                  type="button"
-                  onClick={() => setSelectedId(bin.id)}
-                  className={clsx(
-                    "text-left transition",
-                    selected?.id === bin.id && "ring-2 ring-mint/40 ring-offset-2 ring-offset-surface rounded-2xl",
-                  )}
-                >
-                  <BinCard bin={bin} />
-                </button>
-              ))}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="paper rounded-lg p-4 shadow-pin sm:col-span-1">
+            <p className="text-sm text-muted">Rata-rata isi semua tong</p>
+            <p className="mt-1 text-3xl font-bold text-ink">{avgFill}%</p>
+            <div className="mt-3">
+              <FillBar value={avgFill} />
             </div>
           </div>
-
-          <div className="rounded-2xl border border-slate-100 bg-card p-5 shadow-soft">
-            <h2 className="font-display text-lg font-semibold text-ink">
-              Peta ringkas
-            </h2>
-            <p className="mb-4 text-sm text-muted">
-              Koordinat mock — fokus tampilan UI
+          <div className="paper rounded-lg p-4 shadow-pin sm:col-span-2">
+            <p className="mb-2 text-sm font-medium text-ink">
+              Yang prioritas hari ini ({needPickup.length})
             </p>
-            <Card className="relative aspect-square overflow-hidden rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
+            {needPickup.length === 0 ? (
+              <p className="text-sm text-muted">Semua aman 👍</p>
+            ) : (
+              <ul className="flex flex-wrap gap-2 text-sm">
+                {needPickup.map((b) => (
+                  <li
+                    key={b.id}
+                    className="rounded-md border border-warn/30 bg-warnsoft px-2 py-1"
+                  >
+                    {statusEmoji[b.status]} {b.location} ({b.fillPercent}%)
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-5">
+          <section className="paper overflow-hidden rounded-lg shadow-pin lg:col-span-2">
+            <div className="border-b border-line px-4 py-3">
+              <h2 className="font-semibold text-ink">
+                <span aria-hidden>📍</span> Daftar lokasi
+              </h2>
+              <p className="text-xs text-muted">Pilih satu buat lihat detail</p>
+            </div>
+            <div className="max-h-[28rem] overflow-y-auto">
               {bins.map((bin) => (
-                <motion.span
+                <BinListItem
                   key={bin.id}
-                  title={bin.location}
-                  className={clsx(
-                    "absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow",
-                    bin.fillPercent >= 80 ? "bg-coral" : "bg-mint",
-                    selected?.id === bin.id && "ring-2 ring-ink/30 scale-125",
-                  )}
-                  style={{
-                    left: `${30 + ((bin.lng - 106.777) * 800)}%`,
-                    top: `${40 + ((bin.lat + 6.201) * 800)}%`,
-                  }}
-                  animate={{ scale: selected?.id === bin.id ? 1.35 : 1 }}
+                  bin={bin}
+                  active={selected?.id === bin.id}
+                  onPick={() => setSelectedId(bin.id)}
                 />
               ))}
-              {selected && (
-                <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/95 p-3 text-xs shadow-sm">
-                  <p className="font-semibold text-ink">{selected.location}</p>
-                  <p className="text-muted">Angkut: {formatTime(selected.pickupBy)}</p>
-                </div>
-              )}
-            </Card>
-          </div>
-        </section>
+            </div>
+          </section>
 
-        <section className="grid gap-6 lg:grid-cols-2">
-          <ChartCard title="Tren rata-rata isi (hari ini)" subtitle="Animasi area chart">
-            <ResponsiveContainer width="100%" height={240}>
+          <section className="space-y-4 lg:col-span-3">
+            {selected && (
+              <article className="paper rounded-lg p-5 shadow-pin">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm text-muted">Sedang dilihat</p>
+                    <h2 className="text-xl font-bold text-ink">
+                      {statusEmoji[selected.status]} {selected.location}
+                    </h2>
+                    <p className="text-sm text-muted">{selected.id}</p>
+                  </div>
+                  <p className="text-4xl font-bold tabular-nums text-ink">
+                    {selected.fillPercent}%
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <FillBar value={selected.fillPercent} />
+                </div>
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                  <div className="rounded-md bg-surface px-3 py-2">
+                    <dt className="text-muted">Terakhir sync</dt>
+                    <dd className="font-medium">🕐 {formatTime(selected.lastSync)}</dd>
+                  </div>
+                  <div className="rounded-md bg-surface px-3 py-2">
+                    <dt className="text-muted">Target angkut</dt>
+                    <dd className="font-medium text-warn">
+                      🚛{" "}
+                      {selected.pickupBy === "—"
+                        ? "belum perlu"
+                        : formatTime(selected.pickupBy)}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            )}
+
+            <article className="paper rounded-lg p-4 shadow-pin">
+              <h3 className="mb-3 text-sm font-semibold text-ink">
+                🗺️ Peta simpel kampus
+              </h3>
+              <div className="dot-grid relative aspect-[16/10] overflow-hidden rounded-md border border-line bg-surface">
+                {bins.map((bin) => (
+                  <button
+                    key={bin.id}
+                    type="button"
+                    title={bin.location}
+                    onClick={() => setSelectedId(bin.id)}
+                    className={clsx(
+                      "absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-panel text-xs shadow-pin transition-transform",
+                      bin.fillPercent >= 80 ? "bg-warn" : "bg-leaf",
+                      selected?.id === bin.id && "scale-110 ring-2 ring-ink/20",
+                    )}
+                    style={{
+                      left: `${28 + (bin.lng - 106.777) * 900}%`,
+                      top: `${35 + (bin.lat + 6.201) * 900}%`,
+                    }}
+                  >
+                    {statusEmoji[bin.status]}
+                  </button>
+                ))}
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <section className="grid gap-6 md:grid-cols-2">
+          <Panel title="📈 Isi rata-rata hari ini">
+            <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={fillTrend}>
-                <defs>
-                  <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0d9488" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#0d9488" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="jam" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                <YAxis unit="%" tick={{ fontSize: 12 }} stroke="#94a3b8" />
+                <CartesianGrid strokeDasharray="4 4" vertical={false} />
+                <XAxis dataKey="jam" tick={{ fontSize: 11 }} stroke="#5c6b63" />
+                <YAxis unit="%" tick={{ fontSize: 11 }} stroke="#5c6b63" />
                 <Tooltip />
                 <Area
                   type="monotone"
                   dataKey="avg"
-                  stroke="#0d9488"
+                  stroke="#2d6a4f"
+                  fill="#2d6a4f"
+                  fillOpacity={0.12}
                   strokeWidth={2}
-                  fill="url(#fillGrad)"
                   isAnimationActive
                 />
               </AreaChart>
             </ResponsiveContainer>
-          </ChartCard>
+          </Panel>
 
-          <ChartCard title="Distribusi status" subtitle="Per kategori threshold 80%">
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
-              <ResponsiveContainer width="100%" height={220}>
+          <Panel title="🥧 Ringkasan status tong">
+            <div className="flex items-center gap-4">
+              <ResponsiveContainer width="55%" height={200}>
                 <PieChart>
                   <Pie
                     data={statusDistribution}
                     dataKey="value"
                     nameKey="label"
-                    innerRadius={52}
-                    outerRadius={78}
-                    paddingAngle={4}
+                    innerRadius={48}
+                    outerRadius={70}
+                    paddingAngle={3}
                     isAnimationActive
                   >
                     {statusDistribution.map((entry) => (
@@ -339,164 +313,116 @@ export default function App() {
               </ResponsiveContainer>
               <ul className="space-y-2 text-sm">
                 {statusDistribution.map((s) => (
-                  <li key={s.label} className="flex items-center gap-2">
+                  <li key={s.label} className="flex gap-2">
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
+                      className="mt-1 h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: s.color }}
                     />
-                    <span className="text-muted">{s.label}</span>
-                    <span className="font-semibold text-ink">{s.value}</span>
+                    <span>
+                      {s.label}{" "}
+                      <strong className="text-ink">{s.value}</strong>
+                    </span>
                   </li>
                 ))}
               </ul>
             </div>
-          </ChartCard>
+          </Panel>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <ChartCard
-              title="History aktivitas"
-              subtitle="Bacaan sensor, alert, pengosongan, anchoring blockchain"
-            >
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-muted">
-                      <th className="pb-3 pr-4">Waktu</th>
-                      <th className="pb-3 pr-4">Lokasi</th>
-                      <th className="pb-3 pr-4">Level</th>
-                      <th className="pb-3">Catatan</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {history.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="border-b border-slate-50 last:border-0"
-                      >
-                        <td className="py-3 pr-4 whitespace-nowrap text-muted">
-                          {formatTime(row.at)}
-                        </td>
-                        <td className="py-3 pr-4 font-medium">{row.location}</td>
-                        <td className="py-3 pr-4">{row.fillPercent}%</td>
-                        <td className="py-3 text-muted">{row.note}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </ChartCard>
-          </div>
+        <Panel title="📊 Perbandingan per tong">
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={bins} margin={{ top: 8, right: 8, left: 0 }}>
+              <CartesianGrid strokeDasharray="4 4" vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke="#5c6b63" />
+              <YAxis unit="%" tick={{ fontSize: 11 }} stroke="#5c6b63" />
+              <Tooltip />
+              <Bar dataKey="fillPercent" radius={[4, 4, 0, 0]} isAnimationActive>
+                {bins.map((b) => (
+                  <Cell key={b.id} fill={fillColor(b.fillPercent)} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </Panel>
 
-          <div className="lg:col-span-2">
-            <ChartCard
-              title="Blockchain audit trail"
-              subtitle="Smart contract TrashBinLog (Hardhat local)"
-            >
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="mb-4 rounded-xl border border-mint/20 bg-mint/5 p-3 text-xs leading-relaxed text-ink"
-              >
-                <div className="mb-1 flex items-center gap-2 font-semibold text-mint">
-                  <ShieldCheck className="h-4 w-4" />
-                  Kenapa blockchain di sini?
-                </div>
-                Sensor IoT kirim JSON (bin, level, waktu). Server hitung{" "}
-                <strong>SHA-256</strong> lalu simpan hash di smart contract — log
-                tidak bisa diedit seenyap-nyenyap, cocok buat audit &amp;
-                transparansi smart city (bukan bayar crypto).
-              </motion.div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <section className="paper rounded-lg shadow-pin lg:col-span-2">
+            <div className="border-b border-line px-4 py-3">
+              <h2 className="font-semibold text-ink">📜 Riwayat</h2>
+            </div>
+            <ul className="divide-y divide-line">
+              {history.map((row) => (
+                <li
+                  key={row.id}
+                  className="flex flex-wrap gap-x-3 gap-y-1 px-4 py-3 text-sm"
+                >
+                  <span className="w-6 shrink-0" aria-hidden>
+                    {eventEmoji(row.event)}
+                  </span>
+                  <span className="w-28 shrink-0 text-muted">
+                    {formatTime(row.at)}
+                  </span>
+                  <span className="min-w-[7rem] font-medium text-ink">
+                    {row.location}
+                  </span>
+                  <span className="tabular-nums text-muted">
+                    {row.fillPercent}%
+                  </span>
+                  <span className="flex-1 text-muted">{row.note}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="paper rounded-lg shadow-pin">
+            <div className="border-b border-line px-4 py-3">
+              <h2 className="font-semibold text-ink">⛓️ Log blockchain</h2>
+            </div>
+            <div className="space-y-3 p-4 text-sm">
+              <p className="rounded-md border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-muted">
+                Data sensor di-hash pakai{" "}
+                <span className="font-medium text-ink">SHA-256</span>, terus
+                disimpan di kontrak Hardhat. Buat audit aja, bukan bayar token
+                😄
+              </p>
               {contractAddr && (
-                <p className="mb-2 truncate text-xs text-muted">
-                  Contract: {contractAddr}
+                <p className="truncate font-mono text-[10px] text-muted">
+                  {contractAddr}
                 </p>
               )}
-              <ul className="max-h-64 space-y-3 overflow-y-auto pr-1 text-xs">
+              <ul className="max-h-72 space-y-2 overflow-y-auto text-xs">
                 {chainRecords.map((rec) => (
                   <li
                     key={rec.dataHash}
-                    className="rounded-lg border border-slate-100 bg-slate-50/80 p-3"
+                    className="rounded-md border border-line px-2 py-2"
                   >
-                    <p className="font-medium text-ink">{rec.location}</p>
-                    <p className="text-muted">
-                      {rec.fillPercent}% · block #{rec.blockNumber}
+                    <p className="font-medium text-ink">
+                      📍 {rec.location} · {rec.fillPercent}%
                     </p>
-                    <p className="mt-1 font-mono text-[10px] text-slate-600">
-                      hash {shortHash(rec.dataHash)}
+                    <p className="text-muted">block #{rec.blockNumber}</p>
+                    <p className="font-mono text-[10px] text-muted">
+                      {shortHash(rec.dataHash)}
                     </p>
                   </li>
                 ))}
               </ul>
-            </ChartCard>
-          </div>
-        </section>
-
-        <section>
-          <ChartCard
-            title="Level per lokasi"
-            subtitle="Bar chart — entrance animation"
-          >
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={bins} margin={{ left: 0, right: 8 }}>
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 11 }}
-                  stroke="#94a3b8"
-                />
-                <YAxis unit="%" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                <Tooltip />
-                <Bar
-                  dataKey="fillPercent"
-                  radius={[8, 8, 0, 0]}
-                  isAnimationActive
-                >
-                  {bins.map((b) => (
-                    <Cell
-                      key={b.id}
-                      fill={b.fillPercent >= 80 ? "#e76f51" : "#4895ef"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartCard>
-        </section>
+            </div>
+          </section>
+        </div>
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-card py-6 text-center text-xs text-muted">
-        Smart Trash Bin — CC week 2 · blockchain opsi nyala via Hardhat
+      <footer className="mt-8 border-t border-line py-5 text-center text-xs text-muted">
+        Smart Trash Bin · data mock + blockchain lokal 🌱
       </footer>
     </div>
   );
 }
 
-function ChartCard({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  children: ReactNode;
-}) {
+function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-100 bg-card p-5 shadow-soft">
-      <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
-      {subtitle && <p className="mb-4 text-sm text-muted">{subtitle}</p>}
-      {!subtitle && <div className="mb-4" />}
+    <section className="paper rounded-lg p-4 shadow-pin">
+      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
       {children}
-    </div>
+    </section>
   );
-}
-
-function Card({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return <div className={className}>{children}</div>;
 }

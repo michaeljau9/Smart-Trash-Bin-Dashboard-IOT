@@ -4,11 +4,36 @@
 
 @layer base {
   body {
-    @apply font-body text-ink antialiased bg-surface;
+    @apply font-sans text-ink antialiased;
+    background-color: #f6f4ef;
+    background-image: radial-gradient(
+        circle at 20% 0%,
+        rgba(45, 106, 79, 0.07) 0%,
+        transparent 42%
+      ),
+      linear-gradient(180deg, #f6f4ef 0%, #f0ede6 100%);
+  }
+}
+
+@layer components {
+  .paper {
+    @apply border border-line bg-panel;
+  }
+  .dot-grid {
+    background-image: radial-gradient(#c9c4b8 0.8px, transparent 0.8px);
+    background-size: 14px 14px;
   }
 }
 
 .recharts-cartesian-grid-horizontal line,
 .recharts-cartesian-grid-vertical line {
-  stroke: #e2e8f0;
+  stroke: #e3dfd6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -4,21 +4,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        surface: "#f4f6f9",
-        card: "#ffffff",
-        ink: "#1a2332",
-        muted: "#64748b",
-        mint: "#0d9488",
-        coral: "#e76f51",
-        amber: "#f4a261",
-        sky: "#4895ef",
+        surface: "#f6f4ef",
+        panel: "#fffefb",
+        ink: "#1c2b24",
+        muted: "#5c6b63",
+        line: "#e3dfd6",
+        leaf: "#2d6a4f",
+        leafsoft: "#d8eadf",
+        warn: "#c45c26",
+        warnsoft: "#fde8d8",
+        tide: "#3d6b8c",
       },
       fontFamily: {
-        display: ['"DM Sans"', "system-ui", "sans-serif"],
-        body: ['"IBM Plex Sans"', "system-ui", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 8px 30px rgba(26, 35, 50, 0.06)",
+        pin: "2px 3px 0 #1c2b2420",
       },
     },
   },

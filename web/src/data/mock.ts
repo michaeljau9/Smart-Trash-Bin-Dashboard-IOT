@@ -236,7 +236,7 @@ export const fillTrend = [
 ];
 
 export const statusDistribution = [
-  { label: "Kosong", value: 1, color: "#0d9488" },
-  { label: "Setengah", value: 3, color: "#4895ef" },
-  { label: "Hampir penuh", value: 2, color: "#f4a261" },
+  { label: "Kosong", value: 1, color: "#2d6a4f" },
+  { label: "Setengah", value: 3, color: "#3d6b8c" },
+  { label: "Hampir penuh", value: 2, color: "#c45c26" },
 ];
