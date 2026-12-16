@@ -1,50 +1,50 @@
 {
-  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "contractAddress": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
   "records": [
     {
       "binId": "BIN-GERBANG-01",
       "location": "Gerbang Utama",
       "fillPercent": 82,
-      "dataHash": "0xd3b072f8a09e279f0feec92e5c2095fbc76fb8efd153069e75e64eb0244cf9ff",
-      "txHash": "0x35132a26db1bbe2785c3978a808e5218e4cf5f1f596febb351f0321b2313cfcf",
-      "blockNumber": 2,
-      "measuredAt": "2026-12-16T05:43:39.359Z"
+      "dataHash": "0x1fae29211f88d88db2665b0e5b575bbc104e8253a67d307a49e5e64f1e1329ea",
+      "txHash": "0xe594562d8c228a7f14d1d5e59233de120960c65ab9731279224c3a5088f14727",
+      "blockNumber": 16,
+      "measuredAt": "2026-12-16T05:47:18.805Z"
     },
     {
       "binId": "BIN-KANTIN-A",
       "location": "Kantin A",
       "fillPercent": 45,
-      "dataHash": "0x12f3d737e470be6b0ed9a71655d354fd4ca2167836138d41338dc83f55314121",
-      "txHash": "0xbf084c3773607618566f28854b26df0deac49df83d634b27a6ad56062123e4ca",
-      "blockNumber": 3,
-      "measuredAt": "2026-12-16T05:43:39.380Z"
+      "dataHash": "0xb715ddad227a094a1447912d11d1712d48c8c0d5c012d72a1e7554093fee12e7",
+      "txHash": "0x0295ee8280da7c3ba0b81444d07340afae7a586fba30dc220717eae945d643df",
+      "blockNumber": 17,
+      "measuredAt": "2026-12-16T05:47:18.823Z"
     },
     {
       "binId": "BIN-PERPUSTAKAAN",
       "location": "Perpustakaan",
       "fillPercent": 91,
-      "dataHash": "0x409a09ad21d98639961d365e8456bcc44b93a53d6967d1456894d5c2ce7de4a3",
-      "txHash": "0x73d420c47b057aeabe788f9efc88aa6d0292f91716390ca201894881c59e23df",
-      "blockNumber": 4,
-      "measuredAt": "2026-12-16T05:43:39.392Z"
+      "dataHash": "0x5300743bbdc60005ee7145dc7a166f0e6b376eb5fb880e6e59a00b501741ceaf",
+      "txHash": "0x65cd09d3ee3f6d214736be4836c4b330666847493795106f027460ff55bf8db9",
+      "blockNumber": 18,
+      "measuredAt": "2026-12-16T05:47:18.832Z"
     },
     {
       "binId": "BIN-LAB-TEKNIK",
       "location": "Lab Teknik",
       "fillPercent": 28,
-      "dataHash": "0x937be00372df87189da4004828b94ea222b94dd8376e0bb74df581f738d2f5d9",
-      "txHash": "0x308fbda148607873c6d14e325e46bb7575cfb4fe4268b09c36f7434b30be2838",
-      "blockNumber": 5,
-      "measuredAt": "2026-12-16T05:43:39.401Z"
+      "dataHash": "0x8eb480954948849641edcee851a6cdfdb6e80a978df4b2e5f3c82c2b92b40df0",
+      "txHash": "0xb4a246da07ccde3ff9c2793d6029f539d68cfe824657292100a8bc1073cfccaf",
+      "blockNumber": 19,
+      "measuredAt": "2026-12-16T05:47:18.840Z"
     },
     {
       "binId": "BIN-PARKIR-B",
       "location": "Parkir Motor B",
       "fillPercent": 67,
-      "dataHash": "0xc21d684aa476a2b8dcb16d4e85af63c1d6d1fb24a0ec27264f9c4ae81403e7c7",
-      "txHash": "0x3fde9d5338af51a72444b7fb1e2ff89a56f6084f7d7c1acf6a56c6780c145e52",
-      "blockNumber": 6,
-      "measuredAt": "2026-12-16T05:43:39.409Z"
+      "dataHash": "0x7abcb3a24b8235dee8f8a4f82016a5288a5c501052969ff23def1a8fb626daae",
+      "txHash": "0x1a2da06b0d744bd847f438dd0773dce4b504acd39e1c79b932cede47a4f0eca7",
+      "blockNumber": 20,
+      "measuredAt": "2026-12-16T05:47:18.849Z"
     }
   ]
 }

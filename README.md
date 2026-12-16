@@ -59,22 +59,19 @@ npx hardhat compile
 npx hardhat run scripts/deploy.js --network localhost
 ```
 
-Catat alamat kontrak yang keluar, misalnya `0x5FbDB2315678afecb367f0293FdA1fE6cc3fCb69`.
+Deploy juga nulis `blockchain/deployed.local.json` — script `testStore` / `seed` baca file itu otomatis. Kalau node masih fresh, contoh address: `0x5FbDB2315678afecb367f032d93F642f64180aa3`.
 
 ### Terminal 2 (lanjut) — tes simpan 1 log
 
 ```bash
-# ganti kalau address deploy beda
-set CONTRACT_ADDRESS=0x5FbDB2315678afecb367f0293FdA1fE6cc3fCb69
 npx hardhat run scripts/testStore.js --network localhost
 ```
 
-Harapan output: `tx sent`, `tx mined`, `count: 1`, plus isi `record[last]`.
+Harapan output: `using contract`, `tx sent`, `tx mined`, `count`, plus isi `record[last]`.
 
 ### Seed beberapa lokasi + export ke dashboard
 
 ```bash
-set CONTRACT_ADDRESS=<alamat dari deploy>
 npm run seed
 ```
 
@@ -87,6 +84,22 @@ Ini menulis `web/public/chain-records.json`. Refresh dashboard — panel **Block
 ```text
 blockchain/     Hardhat + TrashBinLog.sol + scripts
 web/            React + Vite + Tailwind dashboard
+```
+
+---
+
+## Cek rutin (biar ga error diam-diam)
+
+```bash
+cd web && npm run check
+cd ../blockchain && npm run check
+```
+
+Kalau mau tes chain end-to-end (butuh `npx hardhat node` jalan):
+
+```bash
+cd blockchain
+npm run deploy:local && npm run test:store && npm run seed
 ```
 
 ---

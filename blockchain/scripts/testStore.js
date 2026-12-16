@@ -1,7 +1,6 @@
 const hre = require("hardhat");
 const crypto = require("crypto");
-
-const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS;
+const { resolveContractAddress } = require("./contractAddress");
 
 function sha256Payload(payload) {
   const json = JSON.stringify(payload);
@@ -10,8 +9,8 @@ function sha256Payload(payload) {
 }
 
 async function main() {
-  const address =
-    CONTRACT_ADDRESS || "0x5FbDB2315678afecb367f0293FdA1fE6cc3fCb69";
+  const address = resolveContractAddress();
+  console.log("using contract:", address);
 
   const TrashBinLog = await hre.ethers.getContractFactory("TrashBinLog");
   const contract = TrashBinLog.attach(address);
